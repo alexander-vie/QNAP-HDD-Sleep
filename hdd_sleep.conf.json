@@ -1,0 +1,8 @@
+{
+  "arrays": ["md9", "md13"],
+  "partition_map": {"md9": 1, "md13": 4},
+  "ssd_model_patterns": ["SSD", "NVME"],
+  "keep_models": ["USB DISK MODULE"],
+  "swapoff_on_start": true,
+  "sleep_on_start": true
+}

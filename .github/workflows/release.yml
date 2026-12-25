@@ -1,0 +1,50 @@
+name: Release
+
+# Builds a release package (tar.gz + zip) and attaches it to a GitHub release
+# whenever a version tag like v1.2.0 is pushed.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Validate and build package
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          STAGE="QNAP-HDD-Sleep-${VERSION}"
+
+          # sanity checks before packaging anything
+          python -m py_compile hdd_sleep.py
+          python -c "import json; json.load(open('hdd_sleep.conf.json'))"
+          python hdd_sleep.py --version
+
+          mkdir -p "dist/${STAGE}"
+          cp hdd_sleep.py hdd_sleep.conf.json README.md LICENSE "dist/${STAGE}/"
+
+          cd dist
+          tar -czf "${STAGE}.tar.gz" "${STAGE}"
+          zip -qr "${STAGE}.zip" "${STAGE}"
+          ls -l
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+          generate_release_notes: true
